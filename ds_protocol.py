@@ -43,5 +43,12 @@ def post_msg(token, message, timestamp):
   '''
   Create a json string for a post message using the provided token and message.
   '''
-  msg_dict = {"token": token, "post": {"message": message, "timestamp": str(timestamp)}}
+  msg_dict = {"token": token, "post": {"entry": message, "timestamp": str(timestamp)}}
+  return json.dumps(msg_dict)
+
+def bio_msg(token, bio, timestamp):
+  '''
+  Create a json string for a bio message using the provided token and bio.
+  '''
+  msg_dict = {"token": token, "bio": {"entry": bio, "timestamp": str(timestamp)}}
   return json.dumps(msg_dict)
