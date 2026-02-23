@@ -565,8 +565,8 @@ def create_dsu_file(path_str, name):
         print(f"File {new_file_path} already exists. Opening existing file...")
         return open_dsu_file(str(new_file_path))
     
-    username, password, bio = collect_profile_info()
-    profile = Profile(username=username, password=password)
+    username, password, bio, server = collect_profile_info()
+    profile = Profile(dsuserver = server, username=username, password=password)
     profile.bio = bio
 
     try:
