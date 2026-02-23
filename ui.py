@@ -517,8 +517,10 @@ def collect_profile_info():
         password = input("Enter a password (no spaces): ").strip()
 
     bio = input("Enter a bio: ").strip()
+    
+    server = input("Enter the DSP server address: ").strip()
 
-    return username, password, bio
+    return username, password, bio, server
 
 def open_dsu_file(path_str):
     """
