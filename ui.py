@@ -11,6 +11,8 @@
 from Profile import Profile, Post, DsuFileError, DsuProfileError
 from pathlib import Path
 import shlex
+import ds_client
+PORT = 2021
 
 current_profile = None
 current_file_path = None
@@ -48,9 +50,22 @@ def friendly_mode():
 
             if choice == '1':
                 content = input("Enter post content: ")
+                if not content:
+                    print("Post content cannot be empty.")
+                    continue
+
                 current_profile.add_post(Post(content))
                 save_current()
-                print("Post added!")
+                print("Post added locally!")
+
+                online = input("Do you want to post this to the server? (y/n): ").strip().lower()
+                if online == 'y':
+                    print("Posting to server...")
+                    success = ds_client.send(current_profile.dsuserver, PORT, current_profile.username, current_profile.password, content)
+                    if success:
+                        print("Post successfully sent to server!")
+                    else:
+                        print("Failed to send post to server.")
             elif choice == '2':
                 posts = current_profile.get_posts()
                 if not posts:
