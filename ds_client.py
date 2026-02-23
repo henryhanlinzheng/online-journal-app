@@ -22,4 +22,15 @@ def send(server:str, port:int, username:str, password:str, message:str, bio:str=
   :param bio: Optional, a bio for the user.
   '''
   #TODO: return either True or False depending on results of required operation
+  try:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
+      client.connect((server, port))
+
+      f_send = client.makefile('w')
+      f_recv = client.makefile('r')
+
+      join_str = ds_protocol.join_msg(username, password)
+      f_send.write(join_str + '\r\n')
+      f_send.flush()
+  
   return 
