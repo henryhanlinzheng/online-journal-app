@@ -23,8 +23,8 @@ def extract_json(json_msg:str) -> DataTuple:
   '''
   try:
     json_obj = json.loads(json_msg)
-    resp_type = json_obj['type']
-    resp_msg = json_obj['message']
+    resp_type = json_obj['response']['type']
+    resp_msg = json_obj['response']['message']
     resp_token = json_obj['response'].get('token', '')
   except json.JSONDecodeError:
     print("Json cannot be decoded.")
