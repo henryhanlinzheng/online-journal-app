@@ -6,6 +6,10 @@
 # hhzheng1@uci.edu
 # 19204536
 
+import socket
+import time
+import ds_protocol
+
 def send(server:str, port:int, username:str, password:str, message:str, bio:str=None):
   '''
   The send function joins a ds server and sends a message, bio, or both
