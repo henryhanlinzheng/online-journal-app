@@ -32,9 +32,16 @@ def extract_json(json_msg:str) -> DataTuple:
 
   return DataTuple(resp_type, resp_msg, resp_token)
 
-def join_msg(username:str, password:str) -> str:
+def join_msg(username, password):
   '''
   Create a json string for a join message using the provided username and password.
   '''
   msg_dict = {"join": {"username": username, "password": password, "token": ""}}
+  return json.dumps(msg_dict)
+
+def post_msg(token, message, timestamp):
+  '''
+  Create a json string for a post message using the provided token and message.
+  '''
+  msg_dict = {"token": token, "post": {"message": message, "timestamp": str(timestamp)}}
   return json.dumps(msg_dict)
