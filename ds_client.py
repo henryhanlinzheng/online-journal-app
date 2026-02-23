@@ -42,5 +42,29 @@ def send(server:str, port:int, username:str, password:str, message:str, bio:str=
       
       token = resp_tuple.token
       timestamp = time.time()
+
+      if message:
+        post_str = ds_protocol.post_msg(token, message, timestamp)
+        f_send.write(post_str + '\r\n')
+        f_send.flush()
+
+        reply = f_recv.readline()
+        resp_tuple = ds_protocol.extract_json(reply)
+
+        if resp_tuple.type == 'error':
+          print("Failed to post message: " + resp_tuple.message)
+          return False
+      
+      if bio:
+        bio_str = ds_protocol.bio_msg(token, bio, timestamp)
+        f_send.write(bio_str + '\r\n')
+        f_send.flush()
+
+        reply = f_recv.readline()
+        resp_tuple = ds_protocol.extract_json(reply)
+
+        if resp_tuple.type == 'error':
+          print("Failed to post bio: " + resp_tuple.message)
+          return False
   
   return 
