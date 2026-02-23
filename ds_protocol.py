@@ -31,3 +31,10 @@ def extract_json(json_msg:str) -> DataTuple:
     return DataTuple('error', 'invalid JSON', '')
 
   return DataTuple(resp_type, resp_msg, resp_token)
+
+def join_msg(username:str, password:str) -> str:
+  '''
+  Create a json string for a join message using the provided username and password.
+  '''
+  msg_dict = {"join": {"username": username, "password": password, "token": ""}}
+  return json.dumps(msg_dict)
