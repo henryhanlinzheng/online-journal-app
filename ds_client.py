@@ -32,5 +32,15 @@ def send(server:str, port:int, username:str, password:str, message:str, bio:str=
       join_str = ds_protocol.join_msg(username, password)
       f_send.write(join_str + '\r\n')
       f_send.flush()
+
+      reply = f_recv.readline()
+      resp_tuple = ds_protocol.extract_json(reply)
+
+      if resp_tuple.type == 'error':
+        print("Failed to join server: " + resp_tuple.message)
+        return False
+      
+      token = resp_tuple.token
+      timestamp = time.time()
   
   return 
