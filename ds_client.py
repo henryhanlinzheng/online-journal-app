@@ -66,6 +66,8 @@ def send(server:str, port:int, username:str, password:str, message:str, bio:str=
         if resp_tuple.type == 'error':
           print("Failed to post bio: " + resp_tuple.message)
           return False
+    return True
+
   except Exception as e:
     print("Network error: " + str(e))
     return False
