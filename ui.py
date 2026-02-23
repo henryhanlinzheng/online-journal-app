@@ -77,9 +77,22 @@ def friendly_mode():
             elif choice == '3':
                 print()
                 new_bio = input("Enter new bio: ")
+                if not new_bio:
+                    print("Bio cannot be empty.")
+                    continue
+
                 current_profile.bio = new_bio
                 save_current()
-                print("Bio updated!")
+                print("Bio updated locally!")
+
+                online = input("Do you want to update your bio on the server? (y/n): ").strip().lower()
+                if online == 'y':
+                    print("Posting to server...")
+                    success = ds_client.send(current_profile.dsuserver, PORT, current_profile.username, current_profile.password, None, new_bio)
+                    if success:
+                        print("Bio successfully updated on server!")
+                    else:
+                        print("Failed to update bio on server.")
             elif choice == '4':
                 close_profile()
                 print("Profile closed.")
