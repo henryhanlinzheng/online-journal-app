@@ -1,8 +1,6 @@
 # ui.py
 
-# Starter code for assignment 2 in ICS 32 Programming with Software Libraries in Python
-
-# Replace the following placeholders with your information.
+# Starter code for assignment 2 in ICS 32 Programming with Software Libraries
 
 # HENRY HANLIN ZHENG
 # HHZHENG1@UCI.EDU
@@ -12,10 +10,12 @@ from Profile import Profile, Post, DsuFileError, DsuProfileError
 from pathlib import Path
 import shlex
 import ds_client
-PORT = 2021
 
+
+PORT = 2021
 current_profile = None
 current_file_path = None
+
 
 def run():
     print("Welcome to the Journal App!")
@@ -26,7 +26,7 @@ def run():
         admin_mode()
     else:
         friendly_mode()
-    
+
 
 # ========================================================================
 #                             FRIENDLY MODE
@@ -45,7 +45,7 @@ def friendly_mode():
             print("3. Edit bio")
             print("4. Close profile")
             print("Q. Quit")
-        
+
             choice = input("Enter your choice: ").strip()
 
             if choice == '1':
@@ -58,14 +58,22 @@ def friendly_mode():
                 save_current()
                 print("Post added locally!")
 
-                online = input("Do you want to post this to the server? (y/n): ").strip().lower()
+                prompt = "Do you want to post this to the server? (y/n): "
+                online = input(prompt).strip().lower()
                 if online == 'y':
                     print("Posting to server...")
-                    success = ds_client.send(current_profile.dsuserver, PORT, current_profile.username, current_profile.password, content)
+                    success = ds_client.send(
+                        current_profile.dsuserver,
+                        PORT,
+                        current_profile.username,
+                        current_profile.password,
+                        content
+                    )
                     if success:
                         print("Post successfully sent to server!")
                     else:
                         print("Failed to send post to server.")
+
             elif choice == '2':
                 posts = current_profile.get_posts()
                 if not posts:
@@ -74,6 +82,7 @@ def friendly_mode():
                     for idx, post in enumerate(posts):
                         print()
                         print(f"ID {idx}: {post.get_entry()}")
+
             elif choice == '3':
                 print()
                 new_bio = input("Enter new bio: ")
@@ -85,17 +94,27 @@ def friendly_mode():
                 save_current()
                 print("Bio updated locally!")
 
-                online = input("Do you want to update your bio on the server? (y/n): ").strip().lower()
+                prompt = "Update your bio on the server? (y/n): "
+                online = input(prompt).strip().lower()
                 if online == 'y':
                     print("Posting to server...")
-                    success = ds_client.send(current_profile.dsuserver, PORT, current_profile.username, current_profile.password, None, new_bio)
+                    success = ds_client.send(
+                        current_profile.dsuserver,
+                        PORT,
+                        current_profile.username,
+                        current_profile.password,
+                        None,
+                        new_bio
+                    )
                     if success:
                         print("Bio successfully updated on server!")
                     else:
                         print("Failed to update bio on server.")
+
             elif choice == '4':
                 close_profile()
                 print("Profile closed.")
+
             elif choice == 'Q':
                 print("Goodbye!")
                 return
@@ -131,16 +150,19 @@ def friendly_mode():
             else:
                 print("Invalid choice. Please try again.")
 
+
 def save_current():
     global current_profile, current_file_path
     if current_profile and current_file_path:
         current_profile.save_profile(current_file_path)
+
 
 def close_profile():
     global current_profile, current_file_path
     current_profile = None
     current_file_path = None
     print("Journal closed.")
+
 
 # ========================================================================
 #                              ADMIN MODE
@@ -168,9 +190,9 @@ def admin_mode():
             if user_input.strip():
                 print("ERROR")
             continue
-        
+
         cmd, path_str, options = parsed
-        
+
         cmd = cmd.upper()
         if cmd not in ("L", "Q", "C", "D", "R", "O", "E", "P"):
             print("ERROR")
@@ -197,6 +219,7 @@ def admin_mode():
         elif cmd == "Q":
             return
 
+
 def parse_input(cmds):
     if not cmds:
         return None
@@ -204,13 +227,13 @@ def parse_input(cmds):
         parts = shlex.split(cmds)
     except ValueError:
         return None
-    
+
     if not parts:
         return None
-    
+
     command = parts[0]
     split_index = len(parts)
-    
+
     for i in range(1, len(parts)):
         if parts[i].startswith('-'):
             split_index = i
@@ -221,12 +244,14 @@ def parse_input(cmds):
 
     return command, path_str, options
 
+
 def option_value(options, flag):
     if flag in options:
         idx = options.index(flag)
         if idx + 1 < len(options):
             return options[idx + 1]
     return None
+
 
 def validate_options(command, options):
     """Return True if all options are valid for command, else False."""
@@ -237,8 +262,14 @@ def validate_options(command, options):
         'R': {},
         'Q': {},
         'O': {},
-        'E': {'-usr': True, '-pwd': True, '-bio': True, '-addpost': True, '-delpost': True},
-        'P': {'-usr': False, '-pwd': False, '-bio': False, '-posts': False, '-post': True, '-all': False}
+        'E': {
+            '-usr': True, '-pwd': True, '-bio': True,
+            '-addpost': True, '-delpost': True
+        },
+        'P': {
+            '-usr': False, '-pwd': False, '-bio': False,
+            '-posts': False, '-post': True, '-all': False
+        }
     }
     cmd = command.upper()
     if cmd not in allowed:
@@ -250,9 +281,9 @@ def validate_options(command, options):
 
         if opt not in allowed[cmd]:
             return False
-        
+
         requires_value = allowed[cmd][opt]
-        
+
         # flags that require a value
         if requires_value:
             if i + 1 >= len(options):
@@ -263,6 +294,7 @@ def validate_options(command, options):
         else:
             i += 1
     return True
+
 
 def L_cmd(path_str, options):
     '''
@@ -275,7 +307,7 @@ def L_cmd(path_str, options):
     if not my_path.exists():
         print("ERROR")
         return
-    
+
     target_file = option_value(options, "-s")
     target_ext = option_value(options, "-e")
     recursive = "-r" in options
@@ -310,11 +342,8 @@ def L_cmd(path_str, options):
         # 2. Process Directories
         for d in dirs:
             # Determine if we should print the directory name itself
-            # We skip printing the directory if:
-            # -f is on (files only)
-            # OR we are searching for specific names/extensions (-s / -e)
             should_show_dir = not files_only and not target_file and not target_ext
-            
+
             if recursive:
                 if should_show_dir:
                     print(d)
@@ -328,8 +357,6 @@ def L_cmd(path_str, options):
     if recursive:
         recursive_list(my_path)
     else:
-        # Non-recursive logic (just list current dir contents)
-        # We reuse the same logic: Files first, then dirs
         try:
             items = sorted(my_path.iterdir())
         except OSError:
@@ -337,7 +364,7 @@ def L_cmd(path_str, options):
             return
         files = [i for i in items if i.is_file()]
         dirs = [i for i in items if i.is_dir()]
-        
+
         for f in files:
             if should_print_file(f):
                 print(f)
@@ -345,21 +372,22 @@ def L_cmd(path_str, options):
             if not files_only and not target_file and not target_ext:
                 print(d)
 
+
 def C_cmd(path_str, options):
     '''
     -n Specify the name of the file to be created.
     '''
     global current_profile, current_file_path
-    
+
     if "-n" not in options:
         print("ERROR")
         return
-    
+
     name = option_value(options, "-n")
     if name is None:
         print("ERROR")
         return
-    
+
     name = Path(name).name
 
     profile = create_dsu_file(path_str, name)
@@ -370,7 +398,7 @@ def C_cmd(path_str, options):
         if not name.lower().endswith('.dsu'):
             name += '.dsu'
         current_file_path = str(my_path / name)
-    
+
 
 def D_cmd(path_str):
     my_path = Path(path_str)
@@ -380,12 +408,13 @@ def D_cmd(path_str):
     if my_path.suffix.lower() != '.dsu':
         print("ERROR")
         return
-    try:    
+    try:
         my_path.unlink()
         print(f"{my_path} DELETED")
     except OSError:
         print("ERROR")
     return
+
 
 def R_cmd(path_str):
     my_path = Path(path_str)
@@ -395,7 +424,7 @@ def R_cmd(path_str):
     if my_path.suffix.lower() != '.dsu':
         print("ERROR")
         return
-    try:    
+    try:
         with my_path.open('r') as file:
             contents = file.read()
             if contents == "":
@@ -406,29 +435,31 @@ def R_cmd(path_str):
         print("ERROR")
     return
 
+
 def O_cmd(path_str):
     global current_profile, current_file_path
-    
+
     profile = open_dsu_file(path_str)
-    
+
     if profile:
         current_profile = profile
         current_file_path = path_str
 
+
 def E_cmd(options):
     """
     -usr [USERNAME]
-    -pwd [PASSWORD]   
-    -bio [BIO] 
-    -addpost [NEW POST] 
-    -delpost [ID] 
+    -pwd [PASSWORD]
+    -bio [BIO]
+    -addpost [NEW POST]
+    -delpost [ID]
     """
     global current_profile, current_file_path
-    
+
     if not current_profile or not current_file_path:
         print("ERROR")
         return
-    
+
     i = 0
     while i < len(options):
         opt = options[i]
@@ -461,21 +492,22 @@ def E_cmd(options):
             except ValueError:
                 print("ERROR")
                 return
-            
+
         i += 2
 
     try:
         current_profile.save_profile(current_file_path)
         print(f"Profile updated and saved to {current_file_path}")
-    except Exception as e:
+    except Exception:
         print("ERROR")
+
 
 def P_cmd(options):
     """
     -usr       Prints the username stored in the profile object
     -pwd       Prints the password stored in the profile object
     -bio       Prints the bio stored in the profile object
-    -posts     Prints all posts stored in the profile object with their ID (using list index is fine)
+    -posts     Prints all posts stored in the profile object
     -post [ID] Prints post identified by ID
     -all       Prints all content stored in the profile object
     """
@@ -484,7 +516,7 @@ def P_cmd(options):
     if not current_profile:
         print("ERROR")
         return
-    
+
     i = 0
     while i < len(options):
         opt = options[i]
@@ -523,6 +555,7 @@ def P_cmd(options):
                 print(f"ID {idx + 1}: {post.get_entry()}")
             i += 1
 
+
 # ========================================================================
 #                            HELPER FUNCTIONS
 # ========================================================================
@@ -530,7 +563,7 @@ def P_cmd(options):
 def collect_profile_info():
     """
     Collect username, password, bio from user for new profile
-    Returns tuple (username, password, bio)
+    Returns tuple (username, password, bio, server)
     """
     print("Let's create your profile!")
 
@@ -545,10 +578,11 @@ def collect_profile_info():
         password = input("Enter a password (no spaces): ").strip()
 
     bio = input("Enter a bio: ").strip()
-    
+
     server = input("Enter the DSP server address: ").strip()
 
     return username, password, bio, server
+
 
 def open_dsu_file(path_str):
     """
@@ -562,7 +596,7 @@ def open_dsu_file(path_str):
     if my_path.suffix != '.dsu':
         print("ERROR")
         return None
-    
+
     profile = Profile()
     try:
         profile.load_profile(str(my_path))
@@ -577,6 +611,7 @@ def open_dsu_file(path_str):
         print(f"ERROR: {e}")
         return None
 
+
 def create_dsu_file(path_str, name):
     """
     Create DSU file with user profile info.
@@ -590,11 +625,11 @@ def create_dsu_file(path_str, name):
     new_file_path = my_path / name
 
     if new_file_path.exists():
-        print(f"File {new_file_path} already exists. Opening existing file...")
+        print(f"File {new_file_path} already exists. Opening existing...")
         return open_dsu_file(str(new_file_path))
-    
+
     username, password, bio, server = collect_profile_info()
-    profile = Profile(dsuserver = server, username=username, password=password)
+    profile = Profile(dsuserver=server, username=username, password=password)
     profile.bio = bio
 
     try:
@@ -605,7 +640,6 @@ def create_dsu_file(path_str, name):
     except DsuFileError as e:
         print(f"ERROR: {e}")
         return None
-    except Exception as ex:
-        print(f"ERROR")
+    except Exception:
+        print("ERROR")
         return None
-    
