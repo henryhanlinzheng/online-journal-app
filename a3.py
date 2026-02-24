@@ -14,4 +14,3 @@ if __name__ == "__main__":
     ui.run()
 
 
-# /Users/henryzheng/Documents/UC Irvine/2025-26/Winter 2026/I&C SCI 32
